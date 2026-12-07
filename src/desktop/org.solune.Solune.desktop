@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Solune
+Comment=Manage local encrypted credentials
+Exec=solune-desktop %f
+Icon=org.solune.Solune
+Type=Application
+Categories=Utility;Security;
+Terminal=false
+StartupNotify=true

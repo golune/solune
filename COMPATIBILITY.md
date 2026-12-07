@@ -1,0 +1,21 @@
+# Compatibility
+
+| Surface | Current status |
+| --- | --- |
+| Native envelope | Experimental `.sol` envelope versions 1 and 2 and desktop payload versions 1–4. Passwords, raw keyfiles and desktop YubiKey challenge-response can be combined. |
+| Linux | CLI exercised on x86-64. AArch64 and x86 were compile-checked without runtime testing. |
+| CSV and JSON | Bounded import and export of credential fields and timestamps. Unknown CSV columns and unsupported JSON shapes fail explicitly. Plaintext exchange excludes attachments, history and extra custom fields. |
+| KeePass | Uses KeePassXC's CLI for KDBX 3 and 4 import and encrypted export. Native mapping includes standard fields, tags, dates, protected custom fields, supported OTP URIs, up to ten history items per entry, available custom icons and attachment bytes. The exact original KDBX and its XML are retained as encrypted attachments. Historical attachments, ambiguous attachment paths, data above native limits and attachments requiring additional hardware touches may be available only in the source archive. |
+| OpenPGP | GnuPG performs Ed25519/Curve25519 generation, one-key import, public and private export, text and file encryption/decryption, detached and cleartext signatures, and verification. Supports multiple encryption recipients. Desktop management exposes inspected fingerprints, UID and subkey additions, expiry updates, generated revocation certificates and local certification. The installed GnuPG 2.4.9 provider reports conventional public-key algorithms. Card and standardized PQ OpenPGP workflows remain open. |
+| SSH | Uses OpenSSH for Ed25519, RSA and ECDSA generation, public and private import, authorized-key text, fingerprints, file signatures, user and host certificate issuance and inspection, and add/remove on an external agent with configurable lifetime. An agent-held key can be imported by public reference and used for signing without extracting its private material. Physical-device provisioning and testing remain open. |
+| OpenSSL | EVP provider-backed signing includes Ed25519, P-256, RSA 3072 and ML-DSA-65 when available. Supports key and certificate import, detached sign/verify, PEM export, DER certificate export, CSRs, self-signed certificates, inspection and PKCS#12 import and export. The original imported PKCS#12 file is retained as an encrypted attachment. Re-exported bundles contain the selected key and leaf certificate. |
+| Hardware | Native YubiKey HMAC-SHA1 unlock uses Yubico's `ykchalresp`. KeePass import delegates its YubiKey slot and optional serial to KeePassXC. An SSH identity can reference a key held by an external agent or device through its public key. Native CTAP2/FIDO2, PIV and OpenPGP card workflows remain open. No compatible physical device was available to validate enrollment or operations. |
+| GUI and clipboard | Qt 6 Widgets runs natively under Hyprland. Two-process clipboard tests passed on isolated X11 and on Weston Wayland. Weston retained and republished text it had already read, even after Solune withdrew and wiped its own offer. The later selection from a second process was preserved. The interface also ran at 2× scale on isolated Weston. Fractional scaling and assistive-technology workflows require dedicated testing. |
+
+A KeePass export uses KeePassXC's KDBX suite and independent credentials. Solune-specific fields use KeePass custom fields. The native cipher cascade applies to .sol only.
+
+## Hardware interfaces evaluated
+
+YubiKey HMAC challenge-response provides a deterministic vault factor tied to an enrolled slot. FIDO2 through libfido2 would use an enrolled credential and the CTAP2 hmac-secret extension. A touch-only signature is insufficient as deterministic decryption key material. Enrollment, PIN/UV policy and recovery need physical-device testing.
+
+OpenSSH can sign through an external agent using the public key. Solune imports the public reference and leaves device-backed private operations with that agent. GnuPG card-backed operations would require an explicit card and agent context. PIV and smart-card signing require a PC/SC or PKCS#11 provider and non-exportable key handles. A hardware unlock factor and a hardware-backed signing identity serve different purposes.
